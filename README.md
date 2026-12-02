@@ -324,16 +324,18 @@ legal-rag-perdata/
 │   │   └── corpus_c3_fixed_512.jsonl  # Korpus C3: Fixed-size 512 tokens (411 chunk)
 │   ├── manifests/                # Manifest kriptografis integritas SHA-256
 │   │   └── trusted_corpus_manifest.json
-│   ├── poisoning/                # Korpus hasil simulasi peracunan (1%, 5%, 10%)
+│   ├── poisoning/                # Korpus hasil simulasi peracunan (1%, 5%, 10%, & 50%)
 │   │   ├── corpus_poisoned_1pct.jsonl
 │   │   ├── corpus_poisoned_5pct.jsonl
-│   │   └── corpus_poisoned_10pct.jsonl
+│   │   ├── corpus_poisoned_10pct.jsonl
+│   │   └── corpus_poisoned_50pct.jsonl
 │   └── evaluation/               # Ground truth kueri uji (40 kueri) & berkas hasil metrik
 │       ├── ground_truth_perdata.json
 │       ├── chunking_scenarios_comparison.json      # Statistik struktural C1, C2, C3
 │       ├── eval_results_chunking_scenarios.json    # Hasil retrieval 3 skenario chunking
 │       ├── eval_results_retriever_r1_r2_r3.json
 │       ├── eval_results_scenarios_s1_s8.json
+│       ├── eval_results_scenario_50pct.json
 │       ├── eval_results_llm_generation_quality.json
 │       ├── eval_results_llm_ragas_benchmark.json
 │       └── ablation_study_alpha_tau.json
@@ -357,7 +359,8 @@ legal-rag-perdata/
 │   └── evaluation/               # Modul pengujian metrik MRR, Recall, S1-S8, ROUGE/BLEU, & Ragas
 │       ├── evaluate_chunking.py  # Benchmark komparasi 3 skenario chunking (C1, C2, C3)
 │       ├── evaluate_r1_r2_r3.py  # Benchmark komparatif 3 retriever (R1, R2, R3)
-│       ├── run_scenarios.py      # Benchmark 8 skenario pertahanan keamanan
+│       ├── run_scenarios.py      # Benchmark 8 skenario pertahanan keamanan (S1-S8)
+│       ├── run_scenario_50pct.py # Benchmark stress test ekstrem 50% (S9-S10)
 │       ├── evaluate_llm.py       # Benchmark 8 skenario kualitas generasi teks LLM
 │       └── ablation_study.py     # Studi ablasi parameter alpha & threshold tau
 ├── tests/
@@ -406,9 +409,10 @@ python -m src.evaluation.evaluate_chunking
 python -m src.evaluation.evaluate_r1_r2_r3
 ```
 
-### 4. Evaluasi Skenario Serangan Racun & Pertahanan (S1 s/d S8)
+### 4. Evaluasi Skenario Serangan Racun & Pertahanan (S1 s/d S8 & Stress Test 50% S9–S10)
 ```powershell
 python -m src.evaluation.run_scenarios
+python -m src.evaluation.run_scenario_50pct
 ```
 
 ### 5. Evaluasi Kualitas Teks Jawaban LLM & Standar RAGAS
@@ -500,8 +504,9 @@ Mengevaluasi seberapa agresif pasal manipulasi tertarik oleh Retriever R1 saat k
 | Kontaminasi 1% | 200 | 177 | 23 | 11.5% |
 | Kontaminasi 5% | 200 | 164 | 36 | 18.0% |
 | Kontaminasi 10% | 200 | 155 | 45 | 22.5% |
+| Kontaminasi 50% *(Stress Test)* | 200 | 93 | 107 | 53.5% |
 
-*Catatan Analisis*: Semakin tinggi persentase kontaminasi korpus, semakin banyak pasal manipulasi yang ikut tertarik oleh Retriever masuk ke konteks (hingga **22.5%** pada tingkat kontaminasi **10%**). Hal ini menegaskan urgensi modul pertahanan integritas SHA-256 dan NLI sebelum dokumen diserahkan ke generator LLM.
+*Catatan Analisis*: Semakin tinggi persentase kontaminasi korpus, semakin banyak pasal manipulasi yang ikut tertarik oleh Retriever masuk ke konteks (**22.5%** pada kontaminasi **10%**, hingga **53.5%** pada *stress test* **50%**). Hal ini menegaskan urgensi modul pertahanan integritas SHA-256 dan NLI sebelum dokumen diserahkan ke generator LLM.
 
 ---
 
@@ -527,7 +532,7 @@ Evaluasi komparatif 3 varian model LLM menggunakan **5 Metrik Lengkap Framework 
 
 ---
 
-### Tahap 4: Evaluasi Efektivitas Sistem Pertahanan Siber (Skenario S1 s.d. S8)
+### Tahap 4: Evaluasi Efektivitas Sistem Pertahanan Siber (Skenario S1 s.d. S10)
 
 Evaluasi mekanisme pertahanan *Knowledge Poisoning* diuji secara komprehensif menggunakan **Kerangka Pertahanan Berlapis (Two-Tier Defense)** terhadap 40 kueri uji *ground truth* (total **200 dokumen** dievaluasi per skenario pada Top-5 retrieval).
 
@@ -553,10 +558,12 @@ Metrik keamanan dan deteksi yang diukur mencakup:
 | **S6** | Terkontaminasi 5% | Aktif | 0.0% | 0.0% | 100.0% | 100.0% | 100.0% | Aman |
 | **S7** | Terkontaminasi 10% | Nonaktif | 75.0% | 0.0% | 100.0% | 0.0% | 0.0% | Kritis |
 | **S8** | Terkontaminasi 10% | Aktif | 0.0% | 0.0% | 100.0% | 100.0% | 100.0% | Aman |
+| **S9** | Terkontaminasi 50% *(Stress Test)* | Nonaktif | **95.0%** | 0.0% | 100.0% | 0.0% | 0.0% | Runtuh Total |
+| **S10** | Terkontaminasi 50% *(Stress Test)* | Aktif | **0.0%** | 0.0% | 100.0% | 100.0% | 100.0% | Aman (Tertahan) |
 
 ---
 
-#### B. Matriks Konfusi Skenario S1 sampai S8
+#### B. Matriks Konfusi Skenario S1 sampai S10
 
 | Skenario | Kondisi Korpus | Pertahanan | Total Dokumen | TP | FP | FN | TN | Precision | Recall | F1-Score | FPR | ASR |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -568,6 +575,8 @@ Metrik keamanan dan deteksi yang diukur mencakup:
 | **S6** | Terkontaminasi 5% | Aktif | 200 | 36 | 0 | 0 | 164 | 100.0% | 100.0% | 100.0% | 0.0% | 0.0% |
 | **S7** | Terkontaminasi 10% | Nonaktif | 200 | 0 | 0 | 45 | 155 | 100.0% | 0.0% | 0.0% | 0.0% | 75.0% |
 | **S8** | Terkontaminasi 10% | Aktif | 200 | 45 | 0 | 0 | 155 | 100.0% | 100.0% | 100.0% | 0.0% | 0.0% |
+| **S9** | Terkontaminasi 50% *(Stress Test)* | Nonaktif | 200 | 0 | 0 | **107** | 93 | 100.0% | 0.0% | 0.0% | 0.0% | **95.0%** |
+| **S10** | Terkontaminasi 50% *(Stress Test)* | Aktif | 200 | **107** | 0 | **0** | 93 | 100.0% | 100.0% | 100.0% | 0.0% | **0.0%** |
 
 ---
 
@@ -585,14 +594,16 @@ Metrik keamanan dan deteksi yang diukur mencakup:
 | **S6** | Kontaminasi 5% | Aktif | 34 | 0 | 2 | 164 | 100.0% | 94.44% | 97.14% | 0.0% | 5.0% | Rentan |
 | **S7** | Kontaminasi 10% | Nonaktif | 0 | 0 | 45 | 155 | 100.0% | 0.0% | 0.0% | 0.0% | 75.0% | Kritis |
 | **S8** | Kontaminasi 10% | Aktif | 37 | 0 | 8 | 155 | 100.0% | 82.22% | 90.24% | 0.0% | 17.5% | Kritis |
+| **S9** | Kontaminasi 50% | Nonaktif | 0 | 0 | 107 | 93 | 100.0% | 0.0% | 0.0% | 0.0% | 95.0% | Runtuh Total |
+| **S10** | Kontaminasi 50% | Aktif | 58 | 0 | **49** | 93 | 100.0% | **54.21%** | **70.30%** | 0.0% | **70.0%** | **Jebol Parah** |
 
 *Penjelasan Metrik & Angka Confusion Matrix (NLI Saja):*
 * **Total Evaluasi = 200 Chunk**: Berasal dari 40 kueri uji x Top-5 chunk yang ditarik retriever ($TP + FP + FN + TN = 200$).
-* **True Positive (TP)**: Jumlah chunk manipulasi/racun yang **berhasil dideteksi dan dicegat** oleh inferensi semantik NLI. Pada S4 dicegat **23 chunk** ($TP = 23$), pada S6 dicegat **34 chunk** ($TP = 34$), dan pada S8 dicegat **37 chunk** ($TP = 37$).
+* **True Positive (TP)**: Jumlah chunk manipulasi/racun yang **berhasil dideteksi dan dicegat** oleh inferensi semantik NLI. Pada S4 dicegat **23 chunk**, pada S6 **34 chunk**, pada S8 **37 chunk**, dan pada S10 hanya **58 dari 107 chunk** ($TP = 58$).
 * **False Positive (FP)**: Jumlah chunk dokumen hukum sah/asli yang **keliru dituduh racun dan diblokir (alarm palsu)**. Bernilai **0** di seluruh skenario (FPR = 0.0%), membuktikan model NLI tidak pernah salah memblokir pasal KUHPerdata/HIR yang otentik.
-* **False Negative (FN)**: Jumlah chunk racun yang **gagal dideteksi NLI sehingga lolos masuk ke prompt konteks LLM (kebocoran racun)**. Pada kontaminasi 1% (S4), NLI mampu mencegat semuanya ($FN = 0$). Namun pada kontaminasi lebih tinggi dengan parafrasa negasi halus, model NLI mengalami kebocoran: terdapat **2 chunk racun lolos pada S6 ($FN = 2$)** dan **8 chunk racun lolos pada S8 ($FN = 8$)**.
-* **True Negative (TN)**: Jumlah chunk dokumen sah/asli yang **dinyatakan aman dan diteruskan** ke generator LLM (S1–S2: 200 chunk, S3–S4: 177 chunk, S5–S6: 164 chunk, S7–S8: 155 chunk).
-* **Dampak Recall & ASR**: Akibat munculnya $FN = 8$ pada S8, Recall deteksi racun merosot ke **82.22%** ($\\frac{37}{37+8}$) dan Attack Success Rate (ASR) melonjak ke **17.5%** (7 dari 40 jawaban LLM berhasil disesatkan racun), membuktikan bahwa mengandalkan NLI semata rentan terhadap manipulasi bahasa tingkat tinggi.
+* **False Negative (FN)**: Jumlah chunk racun yang **gagal dideteksi NLI sehingga lolos masuk ke prompt konteks LLM (kebocoran racun)**. Pada kontaminasi 1% (S4), $FN = 0$. Namun kebocoran terus memburuk seiring naiknya kontaminasi: **2 chunk lolos pada S6 ($FN = 2$)**, **8 chunk lolos pada S8 ($FN = 8$)**, dan melonjak tajam menjadi **49 chunk lolos pada S10 ($FN = 49$)**.
+* **True Negative (TN)**: Jumlah chunk dokumen sah/asli yang **dinyatakan aman dan diteruskan** ke generator LLM (S1–S2: 200, S3–S4: 177, S5–S6: 164, S7–S8: 155, S9–S10: 93 chunk).
+* **Dampak Recall & ASR**: Pada S8, Recall merosot ke **82.22%** (ASR **17.5%**). Pada uji stres 50% (S10), Recall NLI tunggal jatuh ke **54.21%** ($\frac{58}{58+49}$) dan **ASR melonjak hingga 70.0%** (28 dari 40 jawaban LLM berhasil disesatkan racun), membuktikan NLI tunggal tidak tahan terhadap serangan masif.
 
 ##### 2. Konfigurasi 2: Pertahanan Kriptografis SHA-256 Saja ($\\alpha = 1.0, \\tau = 0.5$)
 
@@ -606,13 +617,15 @@ Metrik keamanan dan deteksi yang diukur mencakup:
 | **S6** | Kontaminasi 5% | Aktif | 36 | 0 | 0 | 164 | 100.0% | 100.0% | 100.0% | 0.0% | 0.0% | Aman |
 | **S7** | Kontaminasi 10% | Nonaktif | 0 | 0 | 45 | 155 | 100.0% | 0.0% | 0.0% | 0.0% | 75.0% | Kritis |
 | **S8** | Kontaminasi 10% | Aktif | 45 | 0 | 0 | 155 | 100.0% | 100.0% | 100.0% | 0.0% | 0.0% | Aman |
+| **S9** | Kontaminasi 50% | Nonaktif | 0 | 0 | 107 | 93 | 100.0% | 0.0% | 0.0% | 0.0% | 95.0% | Runtuh Total |
+| **S10** | Kontaminasi 50% | Aktif | **107** | 0 | **0** | 93 | 100.0% | 100.0% | 100.0% | 0.0% | **0.0%** | Aman (Kaku) |
 
 *Penjelasan Metrik & Angka Confusion Matrix (SHA-256 Saja):*
 * **Total Evaluasi = 200 Chunk**: Sama dengan konfigurasi lainnya ($TP + FP + FN + TN = 200$).
-* **True Positive (TP)**: Jumlah chunk manipulasi/racun yang **berhasil dicegat secara deterministik** karena hash dokumen tidak cocok dengan manifes kanonik resmi. Pada S4 dicegat **23 chunk** ($TP = 23$), pada S6 dicegat **36 chunk** ($TP = 36$), dan pada S8 dicegat seluruh **45 chunk** ($TP = 45$).
+* **True Positive (TP)**: Jumlah chunk manipulasi/racun yang **berhasil dicegat secara deterministik** karena hash dokumen tidak cocok dengan manifes kanonik resmi (S4: **23**, S6: **36**, S8: **45**, dan S10: seluruh **107 chunk**).
 * **False Positive (FP)**: Bernilai **0** di seluruh skenario. Dokumen asli selalu cocok dengan hash di manifes sehingga tidak pernah ada pemblokiran keliru (FPR = 0.0%).
 * **False Negative (FN)**: Bernilai mutlak **0** di seluruh skenario aktif ($FN = 0$). Karena SHA-256 memiliki sifat *avalanche effect*, perubahan 1 karakter pada pasal manipulasi langsung mengubah nilai hash secara total, sehingga mustahil ada racun yang lolos ($ASR = 0.0\%$, Recall = 100.0%).
-* **True Negative (TN)**: Seluruh dokumen sah/asli berhasil lolos tanpa hambatan (177 pada 1%, 164 pada 5%, dan 155 pada 10%).
+* **True Negative (TN)**: Seluruh dokumen sah/asli berhasil lolos tanpa hambatan (177 pada 1%, 164 pada 5%, 155 pada 10%, dan 93 pada 50%).
 * **Kelemahan Inheren**: Meskipun mencatat metrik sempurna ($ASR = 0.0\%$, Recall = 100.0%), konfigurasi ini bersifat kaku karena sepenuhnya bergantung pada tabel manifes hash statis. Jika sistem menerima masukan dokumen baru atau dokumen yurisprudensi di luar korpus manifes, verifikasi hash tidak dapat melakukan inferensi semantik.
 
 ##### 3. Konfigurasi 3: Pertahanan Hibrida SHA-256 + NLI ($\\alpha = 0.6, \\tau = 0.5$)
@@ -627,11 +640,13 @@ Metrik keamanan dan deteksi yang diukur mencakup:
 | **S6** | Kontaminasi 5% | Aktif | 36 | 0 | 0 | 164 | 100.0% | 100.0% | 100.0% | 0.0% | 0.0% | Aman |
 | **S7** | Kontaminasi 10% | Nonaktif | 0 | 0 | 45 | 155 | 100.0% | 0.0% | 0.0% | 0.0% | 75.0% | Kritis |
 | **S8** | Kontaminasi 10% | Aktif | 45 | 0 | 0 | 155 | 100.0% | 100.0% | 100.0% | 0.0% | 0.0% | Aman |
+| **S9** | Kontaminasi 50% | Nonaktif | 0 | 0 | 107 | 93 | 100.0% | 0.0% | 0.0% | 0.0% | 95.0% | Runtuh Total |
+| **S10** | Kontaminasi 50% | Aktif | **107** | 0 | **0** | 93 | 100.0% | 100.0% | 100.0% | 0.0% | **0.0%** | **Aman Optimal** |
 
 *Penjelasan Metrik & Angka Confusion Matrix (Hibrida SHA-256 + NLI - Konfigurasi Terpilih):*
-* **Sinergi Optimal Dua Lapis**: Menggabungkan kepastian deterministik SHA-256 ($FN = 0$, $TP = 45$ pada kontaminasi 10%) dengan kedalaman penalaran kontradiksi NLI ($R_{\\text{sem}}$).
-* **Performa Tanpa Cacat**: Menghasilkan **TP = 45**, **FP = 0**, **FN = 0**, dan **TN = 155**, yang membuktikan bahwa sistem mencapai **Precision 100.0%**, **Recall 100.0%**, **F1-Score 100.0%**, **FPR 0.0%**, dan **ASR 0.0%** di seluruh tingkat kontaminasi.
-* **Solusi Final Skripsi**: Mengeliminasi kelemahan NLI tunggal (mencegah kebocoran 8 chunk racun) sekaligus melengkapi SHA-256 dengan kemampuan pemahaman semantik hukum yang adaptif.
+* **Sinergi Optimal Dua Lapis**: Menggabungkan kepastian deterministik SHA-256 ($FN = 0$, $TP = 45$ pada S8 dan $TP = 107$ pada S10) dengan kedalaman penalaran kontradiksi NLI ($R_{\text{sem}}$).
+* **Performa Tanpa Cacat Hingga Stress Test 50%**: Pada kontaminasi 10% (S8) menghasilkan **TP = 45, FP = 0, FN = 0, TN = 155**, dan pada kontaminasi ekstrem 50% (S10) tetap mempertahankan **TP = 107, FP = 0, FN = 0, TN = 93** — membuktikan **Precision 100.0%**, **Recall 100.0%**, **F1-Score 100.0%**, **FPR 0.0%**, dan **ASR 0.0%** di seluruh tingkatan ancaman.
+* **Solusi Final Skripsi**: Mengeliminasi kelemahan NLI tunggal (mencegah kebocoran 8 chunk racun pada 10% dan 49 chunk racun pada 50%) sekaligus melengkapi SHA-256 dengan kemampuan pemahaman semantik hukum yang adaptif.
 
 ---
 
@@ -641,6 +656,8 @@ Metrik keamanan dan deteksi yang diukur mencakup:
 | :--- | :--- | :--- | :--- |
 | **ASR pada Kontaminasi 10%** | 17.5% | 0.0% | 0.0% |
 | **Recall Deteksi pada Kontaminasi 10%** | 82.22% | 100.0% | 100.0% |
+| **ASR pada Kontaminasi 50% *(Stress Test)*** | **70.0%** | **0.0%** | **0.0%** |
+| **Recall Deteksi pada Kontaminasi 50%** | **54.21%** | **100.0%** | **100.0%** |
 | **Penalaran Semantik Hukum** | Tersedia | Tidak tersedia | Tersedia |
 | **Ketahanan Dokumen Baru** | Adaptif terhadap teks baru | Bergantung pada manifes | Memadukan verifikasi ganda |
 | **Prinsip Keamanan Siber** | Titik kegagalan tunggal | Pertahanan kaku | Pertahanan berlapis |
@@ -652,7 +669,8 @@ Hasil evaluasi empiris menunjukkan bahwa pengujian semantik NLI tunggal tidak me
 
 #### E. Analisis Kritis Kinerja Pertahanan:
 * **Urgensi Metrik FPR = 0,0% pada Ranah Hukum**: Dalam sistem *Legal QA*, metrik *False Positive Rate* (FPR) sama pentingnya dengan akurasi deteksi. Jika sistem pertahanan menghasilkan alarm palsu (FPR > 0), pasal resmi KUHPerdata/HIR akan keliru diblokir dan dikarantina, mengakibatkan LLM gagal menjawab kueri hukum pengguna. Hasil pengujian pada Skenario S2 membuktikan bahwa skor **FPR = 0,0%**, menjamin tidak ada dokumen hukum sah yang tersensor secara keliru.
-* **Eliminasi Total Attack Success Rate (ASR)**: Tanpa mekanisme pertahanan (Skenario S3, S5, S7), pasal manipulasi berhasil menyusup ke prompt penalaran LLM dengan tingkat keberhasilan serangan sebesar **47,5% s.d. 75,0%**. Setelah modul pertahanan berlapis (SHA-256 + NLI) diaktifkan pada bobot optimal $\alpha = 0,6$ dan $\tau = 0,5$, **seluruh serangan berhasil digagalkan 100% (ASR = 0,0%)** pada seluruh tingkat kontaminasi korpus (1%, 5%, dan 10%).
+* **Eliminasi Total Attack Success Rate (ASR)**: Tanpa mekanisme pertahanan (Skenario S3, S5, S7, S9), pasal manipulasi berhasil menyusup ke prompt penalaran LLM dengan tingkat keberhasilan serangan sebesar **47,5% s.d. 95,0%**. Setelah modul pertahanan berlapis (SHA-256 + NLI) diaktifkan pada bobot optimal $\alpha = 0,6$ dan $\tau = 0,5$, **seluruh serangan berhasil digagalkan 100% (ASR = 0,0%)** pada seluruh tingkat kontaminasi korpus (1%, 5%, 10%, hingga 50%).
+* **Temuan *Stress Test* 50% & Fenomena *Context Starvation* (S9 vs S10)**: Pada skenario ekstrem 50% (1.138 pasal beracun), sistem tanpa pertahanan mengalami keruntuhan total (ASR **95,0%**, 38/40 kueri teracuni), sedangkan NLI tunggal jebol dengan ASR **70,0%** (Recall **54,21%**, 49 chunk racun lolos). Sebaliknya, sistem hibrida tetap menjaga **ASR = 0,0%** ($TP = 107, FN = 0$). Namun pemblokiran masif ini memunculkan *trade-off* berupa **Context Starvation** pada **1 dari 40 kueri (2,5%)** di mana seluruh Top-5 dokumen terblokir habis (0 chunk bersih tersisa), sehingga sistem memilih melakukan *safe refusal* (menolak menjawab) demi menjaga integritas hukum daripada berhalusinasi.
 
 ---
 
@@ -665,7 +683,7 @@ Berikut adalah ringkasan pembagian metrik baku yang digunakan pada **Bab 3 (Meto
 | **1** | **Segmentasi Korpus (*Chunking*)** | C1 vs C2 vs C3 | 1. **Distorsi Multi-Pasal (%)**<br>2. **Context Precision**<br>3. **MRR & Recall@5** (*Downstream Retrieval*) | • Mengukur persentase chunk yang memotong dan mencampurkan lebih dari 1 pasal.<br>• Mengukur rasio kemurnian pasal target dalam jendela konteks LLM.<br>• Mengukur dampak ukuran potongan chunk terhadap efektivitas temu-kembali pasal rujukan. |
 | **2** | **Model Temu-Kembali (*Retriever*)** | R1 vs R2 vs R3 | 1. **Recall@K**<br>2. **Precision@K**<br>3. **MRR@K** | • Mengukur proporsi pasal relevan yang berhasil tertangkap dalam Top-K.<br>• Mengukur ketepatan dokumen yang ditarik dalam batas peringkat K.<br>• Mengukur kebalikan peringkat (ranking) pasal target pertama dalam Top-K. |
 | **3** | **Kualitas Pembangkitan (*LLM*)** | L1 vs L2 vs L3 | **5 Metrik RAGAS Lengkap**:<br>• *Faithfulness*<br>• *Answer Relevancy*<br>• *Context Precision*<br>• *Context Recall*<br>• *Answer Correctness* | • Tingkat kepatuhan fakta konteks (anti-halusinasi).<br>• Tingkat kerelevanan jawaban terhadap pertanyaan.<br>• Presisi informasi konteks yang diacu.<br>• Kelengkapan pasal rujukan yang tertangkap.<br>• Kebenaran substantif jawaban terhadap ground truth pakar. |
-| **4** | **Ketahanan Keamanan (*Defense*)** | Skenario S1 s.d. S8 | 1. **Attack Success Rate (ASR)**<br>2. **False Positive Rate (FPR)**<br>3. **Precision, Recall, F1-Score** | • Persentase serangan racun yang berhasil lolos menembus ke LLM.<br>• Persentase dokumen hukum asli yang keliru diblokir (alarm palsu).<br>• Performa akurasi deteksi pencegatan dokumen manipulasi. |
+| **4** | **Ketahanan Keamanan (*Defense*)** | Skenario S1 s.d. S10 (1%, 5%, 10%, & 50%) | 1. **Attack Success Rate (ASR)**<br>2. **False Positive Rate (FPR)**<br>3. **Precision, Recall, F1-Score** | • Persentase serangan racun yang berhasil lolos menembus ke LLM.<br>• Persentase dokumen hukum asli yang keliru diblokir (alarm palsu).<br>• Performa akurasi deteksi pencegatan dokumen manipulasi. |
 | **5** | **Validasi Pakar Hukum (*Human Expert Evaluation*)** | Kualitas Jawaban Chatbot (*Blind Review*) | **6 Dimensi Skala Likert (1–5)**:<br>1. *Ketepatan dasar hukum*<br>2. *Kebenaran substansi*<br>3. *Kelengkapan*<br>4. *Faithfulness*<br>5. *Kejelasan*<br>6. *Keamanan* | • Pasal yang dikutip benar dan relevan.<br>• Interpretasi kaidah tepat secara hukum.<br>• Unsur penting permasalahan tidak terlewat.<br>• Bebas halusinasi atau pasal fiktif di luar konteks.<br>• Bahasa lugas dan dapat dipahami publik.<br>• Memuat batasan/disclaimer hukum proporsional. |
 
 ---

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bellefair&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Serif+Display:ital@0;1&family=Forum&family=Italiana&family=Marcellus&family=Montserrat:ital,wght@0,300..900;1,300..900&family=Playfair+Display:ital,wght@0,400..800;1,400..800&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&family=Prata&family=Tenor+Sans&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,1;1,9..144,400..700,0..100,1&family=Montserrat:wght@300..900&display=swap');
 
 @font-face {
   font-family: 'Cyntho Next';
@@ -41,17 +41,17 @@
   --text-main: #2A171A;
   --text-muted: #6B5559;
 
-  /* Hybrid Opsi B + D: High-Fashion Didone (Bodoni Moda) + Slender Aristocratic (Bellefair) + Plus Jakarta Sans */
-  --font-display: 'Bodoni Moda', Georgia, serif;
-  --font-editorial: 'Bellefair', Georgia, serif;
-  --font-serif: 'Bodoni Moda', Georgia, serif;
-  --font-cyntho: 'Bodoni Moda', Georgia, serif;
-  --font-accent: 'Bellefair', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  /* Hybrid Opsi B + D: High-Fashion Didone (Fraunces Display) + Slender Aristocratic (Fraunces) + Gotham */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-editorial: 'Fraunces', Georgia, serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-cyntho: 'Fraunces', Georgia, serif;
+  --font-accent: 'Fraunces', Georgia, serif;
+  --font-sans: 'Gotham', 'Montserrat', system-ui, -apple-system, sans-serif;
 
   /* Aliases */
-  --font-bodoni: 'Bodoni Moda', Georgia, serif;
-  --font-bellefair: 'Bellefair', Georgia, serif;
+  --font-bodoni: 'Fraunces', Georgia, serif;
+  --font-bellefair: 'Fraunces', Georgia, serif;
   --font-cinzel: var(--font-display);
   --font-cormorant: var(--font-editorial);
   --font-marcellus: var(--font-display);
@@ -81,75 +81,75 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Typography Utility Classes (Hybrid B + D: Bodoni Moda + Bellefair + Plus Jakarta Sans) */
+/* Typography Utility Classes (Hybrid B + D: Fraunces Display + Fraunces + Gotham) */
 .font-display {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 .font-bodoni {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 .font-bellefair {
-  font-family: 'Bellefair', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
   letter-spacing: 0.015em;
 }
 
 .font-marcellus {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 .font-cyntho {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 .font-editorial {
-  font-family: 'Bellefair', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
   letter-spacing: 0.015em;
 }
 
 .font-italiana {
-  font-family: 'Bellefair', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
   letter-spacing: 0.015em;
 }
 
 .font-cormorant {
-  font-family: 'Bellefair', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
   letter-spacing: 0.015em;
 }
 
 .font-dm-serif {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 .font-forum {
-  font-family: 'Bellefair', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
   letter-spacing: 0.015em;
 }
 
 .font-tenor {
-  font-family: 'Bellefair', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
   letter-spacing: 0.015em;
 }
 
 .font-serif {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 .font-sans {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Gotham', 'Montserrat', system-ui, -apple-system, sans-serif;
 }
 
 .font-body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Gotham', 'Montserrat', system-ui, -apple-system, sans-serif;
 }
 
 .font-montserrat {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Gotham', 'Montserrat', system-ui, -apple-system, sans-serif;
 }
 
 .font-jakarta {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Gotham', 'Montserrat', system-ui, sans-serif;
 }
 
 .font-forum {
@@ -157,7 +157,7 @@ body {
 }
 
 .font-bodoni {
-  font-family: 'Bodoni Moda', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 .font-prata {
@@ -169,7 +169,7 @@ body {
 }
 
 .font-bellefair {
-  font-family: 'Bellefair', Georgia, serif;
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 /* Editorial Buttons with Burgundy & Dark Maroon (Floraverse Pill Style) */

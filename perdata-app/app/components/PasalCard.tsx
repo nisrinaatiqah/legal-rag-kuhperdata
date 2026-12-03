@@ -76,10 +76,10 @@ export default function PasalCard({ article, index }: { article: ArticleDoc; ind
         </button>
       </div>
 
-      {/* Content Text in Inter */}
+      {/* Content Text in Plus Jakarta Sans */}
       <div className="relative mt-2">
         <p
-          className={`text-xs sm:text-sm text-[#2A171A] leading-relaxed font-normal ${
+          className={`text-sm sm:text-[15px] text-[#2A171A] leading-[1.7] font-normal font-sans ${
             !expanded && isLong ? 'line-clamp-3' : ''
           }`}
         >

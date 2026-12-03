@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import Navbar from './components/Navbar';
+import SmoothMotion from './components/SmoothMotion';
 
 export const metadata: Metadata = {
   title: 'CiviLex AI — Asisten Penelusuran & Referensi Hukum Perdata Indonesia',
   description:
     'Alat bantu cerdas berbasis AI untuk penelusuran naskah resmi KUHPerdata dan HIR dari sumber terpercaya.',
+  icons: { icon: '/favicon.svg' },
 };
 
 export default function RootLayout({
@@ -16,6 +18,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className="min-h-screen bg-[#FAF6EE] text-[#2A171A] font-sans flex flex-col selection:bg-[#75162D] selection:text-[#F2E5C6] relative overflow-x-hidden">
+        <SmoothMotion />
         {/* Soft Ambient Radial Blur Orbs (Inspired by FloraVerse) */}
         <div className="fixed top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-[#75162D]/5 blur-[120px] pointer-events-none -z-10" />
         <div className="fixed bottom-[-10%] right-[-10%] w-[500px] h-[500px] rounded-full bg-[#F2D9A0]/25 blur-[120px] pointer-events-none -z-10" />

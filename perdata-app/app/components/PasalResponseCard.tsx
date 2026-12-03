@@ -46,13 +46,13 @@ export function renderCleanContent(text: string) {
   const flushList = () => {
     if (currentList.length > 0) {
       elements.push(
-        <div key={`list-${elements.length}`} className="my-2.5 space-y-1.5 pl-0.5">
+        <div key={`list-${elements.length}`} className="my-2.5 space-y-2 pl-0.5">
           {currentList.map((item, idx) => (
-            <div key={idx} className="flex gap-2.5 items-start leading-relaxed">
-              <span className="font-bold text-[#75162D] shrink-0 text-xs sm:text-sm">
+            <div key={idx} className="flex gap-2.5 items-start leading-[1.7]">
+              <span className="font-bold text-[#75162D] shrink-0 text-sm sm:text-[15px]">
                 {item.number ? item.number : '•'}
               </span>
-              <span className="text-xs sm:text-sm flex-1 leading-relaxed text-[#2A171A]">
+              <span className="text-sm sm:text-[15px] flex-1 leading-[1.7] text-[#2A171A]">
                 {item.content}
               </span>
             </div>
@@ -86,7 +86,7 @@ export function renderCleanContent(text: string) {
       elements.push(
         <div
           key={`heading-${i}`}
-          className="font-semibold text-[#3B010B] text-xs sm:text-sm mt-3.5 mb-1.5 tracking-tight font-sans"
+          className="font-bold text-[#3B010B] text-sm sm:text-base mt-4 mb-1.5 tracking-tight font-sans"
         >
           {renderInline(title)}
         </div>
@@ -105,7 +105,7 @@ export function renderCleanContent(text: string) {
       elements.push(
         <div
           key={`subhead-${i}`}
-          className="font-semibold text-[#3B010B] text-xs sm:text-sm mt-3 mb-1 tracking-tight font-sans"
+          className="font-semibold text-[#3B010B] text-sm sm:text-[15px] mt-3.5 mb-1 tracking-tight font-sans"
         >
           {title}
         </div>
@@ -135,7 +135,7 @@ export function renderCleanContent(text: string) {
     // Paragraf biasa
     flushList();
     elements.push(
-      <p key={`p-${i}`} className="text-xs sm:text-sm leading-relaxed text-[#2A171A]">
+      <p key={`p-${i}`} className="text-sm sm:text-[15px] leading-[1.7] text-[#2A171A]">
         {renderInline(trimmed)}
       </p>
     );
@@ -180,7 +180,7 @@ export default function PasalResponseCard({
         <div className="pt-2 border-t border-[#E8DEC9]/70 flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-[#75162D]" />
-            <span className="text-xs font-bold text-[#3B010B] tracking-tight">
+            <span className="text-xs sm:text-sm font-bold text-[#3B010B] tracking-tight">
               Rekomendasi Pasal
             </span>
           </div>
@@ -194,7 +194,7 @@ export default function PasalResponseCard({
                   key={`${doc.source}-${doc.pasal}-${idx}`}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium transition-all cursor-pointer ${
                     isActive
                       ? 'bg-[#75162D] text-[#FAF6EE] shadow-2xs font-semibold'
                       : 'bg-[#FAF6EE] text-[#75162D] border border-[#E8DEC9] hover:bg-white hover:border-[#75162D]/40'
@@ -209,13 +209,13 @@ export default function PasalResponseCard({
           {/* Active Pasal Card Content */}
           <div className="rounded-xl border border-[#E8DEC9] bg-[#FAF6EE]/40 overflow-hidden shadow-2xs transition-all">
             {/* Header Naskah */}
-            <div className="px-4 py-2.5 bg-[#FAF6EE] border-b border-[#E8DEC9] flex items-center justify-between gap-3">
+            <div className="px-4 py-3 bg-[#FAF6EE] border-b border-[#E8DEC9] flex items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-bold text-[#3B010B] block">
+                <span className="text-xs sm:text-sm font-bold text-[#3B010B] block">
                   {activeDoc.source} Pasal {activeDoc.pasal}
                 </span>
                 {activeDoc.bab_title && activeDoc.bab_title !== '-' && (
-                  <span className="text-[11px] text-[#6B5559] block line-clamp-1 font-normal">
+                  <span className="text-xs text-[#6B5559] block line-clamp-1 font-normal mt-0.5">
                     {activeDoc.bab_title}
                   </span>
                 )}
@@ -243,9 +243,9 @@ export default function PasalResponseCard({
               </button>
             </div>
 
-            {/* Isi Naskah Pasal */}
-            <div className="p-4 bg-white/70">
-              <p className="text-xs sm:text-sm leading-relaxed text-[#2A171A] font-serif whitespace-pre-wrap">
+            {/* Isi Naskah Pasal (Plus Jakarta Sans agar nyaman dibaca pada teks hukum panjang) */}
+            <div className="p-4 sm:p-5 bg-white/80">
+              <p className="text-sm sm:text-[15px] leading-[1.75] text-[#2A171A] font-sans whitespace-pre-wrap">
                 &ldquo;{activeDoc.content.trim()}&rdquo;
               </p>
             </div>
@@ -257,13 +257,13 @@ export default function PasalResponseCard({
       {kesimpulan && (
         <div className="pt-2 border-t border-[#E8DEC9]/70 flex flex-col gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#75162D]" />
-            <span className="text-xs font-bold text-[#3B010B] tracking-tight">
+            <Sparkles className="w-4 h-4 text-[#75162D]" />
+            <span className="text-xs sm:text-sm font-bold text-[#3B010B] tracking-tight">
               Kesimpulan
             </span>
           </div>
 
-          <div className="rounded-xl border border-[#E8DEC9] bg-[#FAF6EE] p-3.5 text-xs sm:text-sm text-[#2A171A] leading-relaxed shadow-2xs">
+          <div className="rounded-xl border border-[#E8DEC9] bg-[#FAF6EE] p-4 text-sm sm:text-[15px] text-[#2A171A] leading-[1.7] shadow-2xs">
             {renderCleanContent(kesimpulan)}
           </div>
         </div>

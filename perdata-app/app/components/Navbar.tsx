@@ -35,15 +35,19 @@ function NavbarContent() {
       <nav className="pointer-events-auto flex items-center justify-between px-6 md:px-8 py-3 bg-white/95 backdrop-blur-md shadow-lg shadow-[#75162D]/5 w-full max-w-5xl rounded-full border border-[#E8DEC9] font-montserrat relative">
         {/* Brand / Logo in Cyntho Next */}
         <Link href="/" className="flex items-center gap-3 group shrink-0">
-          <div className="w-8 h-8 rounded-full bg-[#75162D] text-[#F2E5C6] flex items-center justify-center font-cyntho text-sm font-bold group-hover:scale-105 transition-transform">
-            §
-          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 40 40"
+            className="w-9 h-9 shrink-0 transition-transform group-hover:scale-105"
+            fill="none"
+          >
+            <circle cx="20" cy="20" r="19" fill="#75162D" />
+            <path d="M25.8 12.3a10.2 10.2 0 1 0 0 15.4" stroke="#F2E5C6" strokeWidth="2.8" strokeLinecap="round" />
+            <path d="M20 14.2v10.2M15 17h10M15.2 17l-3 5h6l-3-5Zm9.6 0-3 5h6l-3-5ZM17.4 26h5.2" stroke="#F2E5C6" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <div className="flex flex-col">
             <span className="font-cyntho text-lg font-bold tracking-tight text-[#3B010B]">
               CiviLex<span className="text-[#75162D]">.AI</span>
-            </span>
-            <span className="text-[9px] tracking-widest uppercase text-[#6B5559] font-semibold -mt-1 font-montserrat">
-              KUHPerdata &amp; HIR
             </span>
           </div>
         </Link>

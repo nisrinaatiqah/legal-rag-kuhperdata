@@ -326,7 +326,7 @@ function ChatContent() {
               }`}
             >
               {msg.role === 'user' ? (
-                <div className="whitespace-pre-wrap text-xs sm:text-sm">{msg.content}</div>
+                <div className="whitespace-pre-wrap text-sm sm:text-[15px] leading-relaxed">{msg.content}</div>
               ) : (
                 <PasalResponseCard
                   answer={msg.content}
@@ -376,7 +376,7 @@ function ChatContent() {
             }}
             placeholder="Ketik pertanyaan pasal atau persoalan perdata... (Enter untuk kirim, Shift+Enter untuk baris baru)"
             rows={1}
-            className="w-full px-3 py-1.5 text-xs sm:text-sm text-[#2A171A] placeholder-[#8C7A7C] focus:outline-none bg-transparent font-sans resize-none min-h-[38px] max-h-32"
+            className="w-full px-3 py-1.5 text-sm text-[#2A171A] placeholder-[#8C7A7C] focus:outline-none bg-transparent font-sans resize-none min-h-[38px] max-h-32"
           />
 
           {/* Bottom Toolbar Row: Poisoning & Defense Buttons (Antigravity Style) */}

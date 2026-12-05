@@ -64,6 +64,31 @@ function ChatContent() {
     setMounted(true);
   }, []);
 
+  // Keep fixed input dock pinned at bottom, but stop above footer when scrolled to bottom
+  useEffect(() => {
+    if (!mounted) return;
+    const updateDockPosition = () => {
+      const dock = dockRef.current;
+      const footer = document.querySelector('footer');
+      if (!dock) return;
+      if (!footer) {
+        dock.style.bottom = '0px';
+        return;
+      }
+      const footerRect = footer.getBoundingClientRect();
+      const overlap = Math.max(0, window.innerHeight - footerRect.top);
+      dock.style.bottom = `${overlap}px`;
+    };
+
+    updateDockPosition();
+    window.addEventListener('scroll', updateDockPosition, { passive: true });
+    window.addEventListener('resize', updateDockPosition, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateDockPosition);
+      window.removeEventListener('resize', updateDockPosition);
+    };
+  }, [mounted, messages.length, loading]);
+
   // Time-based greeting in Indonesian
   useEffect(() => {
     const hour = new Date().getHours();
@@ -83,6 +108,7 @@ function ChatContent() {
   const corpusMenuRef = useRef<HTMLDivElement>(null);
   const defenseMenuRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const hasAutoQueried = useRef(false);
@@ -376,7 +402,10 @@ function ChatContent() {
       {/* Fixed Bottom Query Input Dock Portaled to document.body (immune to parent transform) */}
       {mounted &&
         createPortal(
-          <div className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#FAF6EE] via-[#FAF6EE]/95 to-transparent pt-6 pb-5 pointer-events-none">
+          <div
+            ref={dockRef}
+            className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#FAF6EE] via-[#FAF6EE]/95 to-transparent pt-6 pb-5 pointer-events-none"
+          >
             <div className="max-w-4xl mx-auto px-6 pointer-events-auto">
               <form
           onSubmit={(e) => {

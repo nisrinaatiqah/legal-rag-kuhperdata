@@ -129,6 +129,12 @@ function ChatContent() {
       badge: '10%',
       desc: 'Simulasi manipulasi 10% isi pasal',
     },
+    {
+      id: 'kuhperdata_hir_bgem3_p50pct',
+      label: 'Poison 50%',
+      badge: '50%',
+      desc: 'Stress test manipulasi 50% isi pasal',
+    },
   ];
 
   const currentCorpus =

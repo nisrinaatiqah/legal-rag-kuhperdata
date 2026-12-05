@@ -78,7 +78,7 @@ class LegalRetrieverR1:
     ) -> "LegalRetrieverR1":
         """
         Memuat retriever R1 pada koleksi terkontaminasi untuk pengujian serangan (attack simulation):
-        - rate_str: '1pct', '5pct', atau '10pct'.
+        - rate_str: '1pct', '5pct', '10pct', atau '50pct'.
         """
         collection_name = f"kuhperdata_hir_bgem3_p{rate_str}"
         store = QdrantVectorStore(collection_name=collection_name)

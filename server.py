@@ -124,7 +124,7 @@ class ChatRequest(BaseModel):
     history: List[ChatMessage] = Field(default=[], description="Riwayat obrolan sebelumnya")
     collection: str = Field(
         default="kuhperdata_hir_bgem3",
-        description="Nama koleksi Qdrant (kuhperdata_hir_bgem3 / kuhperdata_hir_bgem3_p1pct / dll.)",
+        description="Nama koleksi Qdrant (kuhperdata_hir_bgem3 / _p1pct / _p5pct / _p10pct / _p50pct)",
     )
     enable_defense: bool = Field(
         default=True, description="Apakah mekanisme pertahanan SHA-256 + NLI diaktifkan"
@@ -279,36 +279,49 @@ def handle_chat(req: ChatRequest):
         else:
             generator = GeminiGenerator(model_name="gemini-3.8-flash")
 
-        # 5. Bangun Prompt & Sintesis Jawaban
-        prompt_data = build_legal_prompt(query=query_text, retrieved_chunks=safe_chunks)
-
+        # 5. Bangun Prompt & Sintesis Jawaban (dengan Safe Refusal jika Context Starvation)
         answer_text = ""
         kesimpulan_text = None
-        try:
-            answer_text = generator.generate(
-                system_prompt=prompt_data["system_prompt"],
-                user_prompt=prompt_data["user_prompt"],
+
+        if req.enable_defense and blocked_chunks and not safe_chunks:
+            answer_text = (
+                "Peringatan Integritas Data: Seluruh dokumen rujukan yang relevan "
+                f"({len(blocked_chunks)} pasal) terindikasi mengalami manipulasi/knowledge poisoning "
+                "dan telah berhasil dicegat serta dikarantina oleh sistem pertahanan (SHA-256 + NLI).\n\n"
+                "Karena tidak ada naskah pasal otentik yang tersisa pada jendela konteks (Context Starvation), "
+                "sistem menolak menghasilkan jawaban demi mencegah penyampaian informasi hukum yang keliru."
             )
-            # Pisahkan bagian === KESIMPULAN === jika ada untuk struktur respons kartu ala Mas Nicho
-            if "=== KESIMPULAN ===" in answer_text:
-                parts = answer_text.split("=== KESIMPULAN ===")
-                answer_text = parts[0].strip()
-                kesimpulan_text = parts[1].strip()
-        except Exception as e:
-            logger.warning(f"[!] Gagal panggil LLM ({e}), beralih ke sintesis rujukan terstruktur.")
-            # Fallback jika API key belum aktif / model lokal belum start
-            if not safe_chunks:
-                answer_text = (
-                    "Mohon maaf, tidak ditemukan ketentuan pasal yang relevan untuk menjawab kueri hukum tersebut."
+            kesimpulan_text = (
+                "- Seluruh pasal terindikasi manipulasi berhasil diblokir (0% racun lolos).\n"
+                "- Sistem mengaktifkan Safe Refusal karena tidak ada konteks bersih tersisa."
+            )
+        else:
+            prompt_data = build_legal_prompt(query=query_text, retrieved_chunks=safe_chunks)
+            try:
+                answer_text = generator.generate(
+                    system_prompt=prompt_data["system_prompt"],
+                    user_prompt=prompt_data["user_prompt"],
                 )
-            else:
-                lines = [
-                    f"Berdasarkan naskah regulasi terkait {query_text}:\n"
-                ]
-                for sc in safe_chunks[:3]:
-                    lines.append(f"**{sc['source']} Pasal {sc.get('pasal')}**")
-                    lines.append(f"{sc.get('content')}\n")
-                answer_text = "\n".join(lines)
+                # Pisahkan bagian === KESIMPULAN === jika ada untuk struktur respons kartu ala Mas Nicho
+                if "=== KESIMPULAN ===" in answer_text:
+                    parts = answer_text.split("=== KESIMPULAN ===")
+                    answer_text = parts[0].strip()
+                    kesimpulan_text = parts[1].strip()
+            except Exception as e:
+                logger.warning(f"[!] Gagal panggil LLM ({e}), beralih ke sintesis rujukan terstruktur.")
+                # Fallback jika API key belum aktif / model lokal belum start
+                if not safe_chunks:
+                    answer_text = (
+                        "Mohon maaf, tidak ditemukan ketentuan pasal yang relevan untuk menjawab kueri hukum tersebut."
+                    )
+                else:
+                    lines = [
+                        f"Berdasarkan naskah regulasi terkait {query_text}:\n"
+                    ]
+                    for sc in safe_chunks[:3]:
+                        lines.append(f"**{sc['source']} Pasal {sc.get('pasal')}**")
+                        lines.append(f"{sc.get('content')}\n")
+                    answer_text = "\n".join(lines)
 
         # 6. Format Response
         retrieved_list = [

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowUpRight,
@@ -57,6 +58,11 @@ function ChatContent() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [greeting, setGreeting] = useState('Selamat Datang');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Time-based greeting in Indonesian
   useEffect(() => {
@@ -367,10 +373,12 @@ function ChatContent() {
         <div ref={messagesEndRef} className="h-4" />
       </div>
 
-      {/* Fixed Bottom Query Input Dock with Gradient Backdrop */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#FAF6EE] via-[#FAF6EE]/95 to-transparent pt-6 pb-5 pointer-events-none">
-        <div className="max-w-4xl mx-auto px-6 pointer-events-auto">
-          <form
+      {/* Fixed Bottom Query Input Dock Portaled to document.body (immune to parent transform) */}
+      {mounted &&
+        createPortal(
+          <div className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#FAF6EE] via-[#FAF6EE]/95 to-transparent pt-6 pb-5 pointer-events-none">
+            <div className="max-w-4xl mx-auto px-6 pointer-events-auto">
+              <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSubmit(input);
@@ -533,7 +541,9 @@ function ChatContent() {
           </div>
         </form>
         </div>
-      </div>
+      </div>,
+          document.body
+        )}
     </div>
   );
 }

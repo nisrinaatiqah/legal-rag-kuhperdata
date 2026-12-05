@@ -96,11 +96,21 @@ function ChatContent() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Auto-resize textarea height
+  // Auto-resize textarea height without causing scroll jumps
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
+    const el = textareaRef.current;
+    if (!el) return;
+    if (!input) {
+      el.style.height = '38px';
+      return;
+    }
+    const prevHeight = el.style.height;
+    el.style.height = '38px';
+    const nextHeight = `${Math.min(el.scrollHeight, 120)}px`;
+    if (prevHeight !== nextHeight) {
+      el.style.height = nextHeight;
+    } else {
+      el.style.height = prevHeight;
     }
   }, [input]);
 
@@ -264,7 +274,7 @@ function ChatContent() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-6 flex flex-col gap-6 pb-12 font-body">
+    <div className="max-w-4xl mx-auto px-6 flex flex-col gap-6 pb-40 font-body">
       {/* Conversation Thread */}
       <div className="min-h-[360px] flex flex-col gap-6 font-sans">
         {messages.length === 0 && (
@@ -357,12 +367,10 @@ function ChatContent() {
         <div ref={messagesEndRef} className="h-4" />
       </div>
 
-      {/* Ample bottom spacer so cards and articles are never covered by sticky input */}
-      <div className="h-16 pointer-events-none" />
-
-      {/* Floating Query Input with Integrated Controls (Antigravity Style) */}
-      <div className="sticky bottom-6 z-20">
-        <form
+      {/* Fixed Bottom Query Input Dock with Gradient Backdrop */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#FAF6EE] via-[#FAF6EE]/95 to-transparent pt-6 pb-5 pointer-events-none">
+        <div className="max-w-4xl mx-auto px-6 pointer-events-auto">
+          <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSubmit(input);
@@ -524,6 +532,7 @@ function ChatContent() {
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );

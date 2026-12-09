@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   ChevronDown,
   Check,
+  RotateCcw,
 } from 'lucide-react';
 import type { DefenseStatusProps } from '../components/SecurityBadge';
 import type { ArticleDoc } from '../components/PasalCard';
@@ -50,6 +51,10 @@ const SUGGESTED_QUERIES = [
   },
 ];
 
+// Riwayat chat disimpan di localStorage: tetap ada saat berpindah halaman, memuat ulang,
+// maupun setelah tab/browser ditutup. Dihapus lewat tombol "Mulai ulang".
+const CHAT_STORAGE_KEY = 'civilex-chat-history';
+
 function ChatContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
@@ -59,6 +64,8 @@ function ChatContent() {
   const [loading, setLoading] = useState(false);
   const [greeting, setGreeting] = useState('Selamat Datang');
   const [mounted, setMounted] = useState(false);
+  const [restored, setRestored] = useState(false);
+  const [loadingStep, setLoadingStep] = useState(0);
 
   useEffect(() => {
     setMounted(true);
@@ -107,11 +114,14 @@ function ChatContent() {
 
   const corpusMenuRef = useRef<HTMLDivElement>(null);
   const defenseMenuRef = useRef<HTMLDivElement>(null);
+  const resetConfirmRef = useRef<HTMLDivElement>(null);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const hasAutoQueried = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
   const isInitialMount = useRef(true);
 
   // Close menus when clicking outside
@@ -122,6 +132,9 @@ function ChatContent() {
       }
       if (defenseMenuRef.current && !defenseMenuRef.current.contains(event.target as Node)) {
         setShowDefenseMenu(false);
+      }
+      if (resetConfirmRef.current && !resetConfirmRef.current.contains(event.target as Node)) {
+        setShowResetConfirm(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -182,6 +195,52 @@ function ChatContent() {
   const currentCorpus =
     corpusOptions.find((c) => c.id === corpusScenario) || corpusOptions[0];
 
+  // Teks status saat menunggu jawaban, mengikuti urutan alur sistem.
+  // Berganti berdasarkan waktu (bukan progres nyata dari backend); tahap terakhir bertahan sampai jawaban tiba.
+  const loadingSteps = enableDefense
+    ? ['Menganalisis pertanyaan', 'Mencari pasal yang relevan', 'Memverifikasi keaslian pasal', 'Menyusun jawaban']
+    : ['Menganalisis pertanyaan', 'Mencari pasal yang relevan', 'Menyusun jawaban'];
+
+  useEffect(() => {
+    if (!loading) {
+      setLoadingStep(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setLoadingStep((s) => Math.min(s + 1, loadingSteps.length - 1));
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [loading, loadingSteps.length]);
+
+  // Pulihkan riwayat chat & pilihan skenario yang tersimpan di browser
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved.messages)) setMessages(saved.messages);
+        if (typeof saved.corpusScenario === 'string') setCorpusScenario(saved.corpusScenario);
+        if (typeof saved.enableDefense === 'boolean') setEnableDefense(saved.enableDefense);
+      }
+    } catch {
+      localStorage.removeItem(CHAT_STORAGE_KEY);
+    }
+    setRestored(true);
+  }, []);
+
+  // Simpan setiap perubahan (baru dijalankan setelah pemulihan agar tidak menimpa dengan data kosong)
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      localStorage.setItem(
+        CHAT_STORAGE_KEY,
+        JSON.stringify({ messages, corpusScenario, enableDefense })
+      );
+    } catch {
+      // kuota localStorage penuh: riwayat tidak disimpan, chat tetap berjalan
+    }
+  }, [messages, corpusScenario, enableDefense, restored]);
+
   // Ensure view starts precisely at the top on initial load
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -213,11 +272,13 @@ function ChatContent() {
 
   // Auto-run if query param is passed from homepage or database
   useEffect(() => {
-    if (initialQuery && !hasAutoQueried.current) {
+    if (restored && initialQuery && !hasAutoQueried.current) {
       hasAutoQueried.current = true;
       handleSubmit(initialQuery);
+      // Hapus ?q= dari URL agar kueri tidak terkirim ulang saat halaman dimuat ulang
+      window.history.replaceState(null, '', window.location.pathname);
     }
-  }, [initialQuery]);
+  }, [initialQuery, restored]);
 
   const handleSubmit = async (queryText: string) => {
     const text = queryText.trim();
@@ -234,6 +295,10 @@ function ChatContent() {
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setLoading(true);
+
+    // Controller agar permintaan bisa dibatalkan lewat tombol "Mulai ulang"
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
       const payload = {
@@ -253,6 +318,7 @@ function ChatContent() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       if (!res.ok && backendUrl !== 'http://127.0.0.1:8000') {
@@ -260,6 +326,7 @@ function ChatContent() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
+          signal: controller.signal,
         });
       }
 
@@ -268,8 +335,11 @@ function ChatContent() {
       }
 
       const data = await res.json();
+      if (controller.signal.aborted) return;
       handleServerSuccess(data);
     } catch (err: any) {
+      // Dibatalkan oleh pengguna (Mulai ulang): tidak perlu menampilkan pesan error
+      if (controller.signal.aborted) return;
       const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -279,8 +349,23 @@ function ChatContent() {
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
-      setLoading(false);
+      // Hanya permintaan yang masih aktif yang boleh mematikan status loading
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
+  };
+
+  // Mulai ulang percakapan: batalkan permintaan yang sedang berjalan (jika ada),
+  // kosongkan riwayat; pilihan korpus & proteksi tetap dipertahankan
+  const handleNewChat = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setMessages([]);
+    setInput('');
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   };
 
   const handleServerSuccess = (data: any) => {
@@ -390,8 +475,8 @@ function ChatContent() {
         {loading && (
           <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-[#E8DEC9] max-w-xs shadow-sm animate-fade-up">
             <RefreshCw className="w-4 h-4 text-[#75162D] animate-spin" />
-            <span className="text-xs font-medium text-[#6B5559]">
-              Sedang menelaah naskah resmi KUHPerdata &amp; HIR...
+            <span key={loadingStep} className="text-xs font-medium text-[#6B5559] animate-fade-up">
+              {loadingSteps[Math.min(loadingStep, loadingSteps.length - 1)]}...
             </span>
           </div>
         )}
@@ -501,7 +586,7 @@ function ChatContent() {
                       ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
                       : 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100'
                   }`}
-                  title="Pilih status proteksi SHA-256 + NLI"
+                  title="Pilih status proteksi SHA-256 + Konsistensi Semantik"
                 >
                   {enableDefense ? (
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -557,6 +642,59 @@ function ChatContent() {
               </div>
             </div>
 
+            <div className="flex items-center gap-1.5 shrink-0">
+            {/* Tombol Mulai Ulang (tampil jika sudah ada percakapan; juga membatalkan jawaban yang sedang diproses) */}
+            {(messages.length > 0 || loading) && (
+              <div className="relative" ref={resetConfirmRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowResetConfirm(!showResetConfirm);
+                    setShowCorpusMenu(false);
+                    setShowDefenseMenu(false);
+                  }}
+                  className="group flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[#FAF6EE] text-[#4A3236] border-[#E8DEC9] hover:bg-[#F2EADB] transition-all"
+                  title="Mulai ulang percakapan (membatalkan jawaban yang sedang diproses)"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#75162D] transition-transform duration-300 group-hover:-rotate-180" />
+                  <span>Mulai ulang</span>
+                </button>
+
+                {/* Konfirmasi hapus percakapan (Floating Above) */}
+                {showResetConfirm && (
+                  <div className="absolute bottom-full mb-2 right-0 w-64 bg-white border border-[#E8DEC9] rounded-xl shadow-2xl p-3 z-50 flex flex-col gap-2 animate-fade-up">
+                    <div>
+                      <p className="text-xs font-bold text-[#2A171A]">Hapus percakapan ini?</p>
+                      <p className="text-[11px] text-[#6B5559] mt-0.5 leading-snug">
+                        {loading
+                          ? 'Jawaban yang sedang diproses akan dibatalkan dan riwayat tidak dapat dikembalikan.'
+                          : 'Seluruh riwayat percakapan akan dihapus dan tidak dapat dikembalikan.'}
+                      </p>
+                    </div>
+                    <div className="flex justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowResetConfirm(false)}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-white text-[#4A3236] border-[#E8DEC9] hover:bg-[#FAF6EE] transition-all"
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowResetConfirm(false);
+                          handleNewChat();
+                        }}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-[#75162D] text-white border-[#75162D] hover:bg-[#3B010B] transition-all"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Tombol Kirim */}
             <button
               type="submit"
@@ -567,6 +705,7 @@ function ChatContent() {
               <span>Kirim</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
+            </div>
           </div>
         </form>
         </div>

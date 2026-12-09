@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { BookOpen, Copy, Check, Sparkles, Scale } from 'lucide-react';
 import type { ArticleDoc } from './PasalCard';
+import { formatPasalText } from './formatPasal';
 
 export type { ArticleDoc };
 
@@ -224,7 +225,7 @@ export default function PasalResponseCard({
               <button
                 type="button"
                 onClick={() =>
-                  handleCopy(`${activeDoc.source} Pasal ${activeDoc.pasal}\n\n${activeDoc.content}`)
+                  handleCopy(`${activeDoc.source} Pasal ${activeDoc.pasal}\n\n${formatPasalText(activeDoc.content)}`)
                 }
                 className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#E8DEC9] text-[11px] font-medium text-[#6B5559] hover:text-[#75162D] hover:border-[#75162D]/50 transition-all cursor-pointer shrink-0"
                 title="Salin Naskah Pasal"
@@ -246,7 +247,7 @@ export default function PasalResponseCard({
             {/* Isi Naskah Pasal (Plus Jakarta Sans agar nyaman dibaca pada teks hukum panjang) */}
             <div className="p-4 sm:p-5 bg-white/80">
               <p className="text-sm sm:text-[15px] leading-[1.75] text-[#2A171A] font-sans whitespace-pre-wrap">
-                &ldquo;{activeDoc.content.trim()}&rdquo;
+                {formatPasalText(activeDoc.content)}
               </p>
             </div>
           </div>
